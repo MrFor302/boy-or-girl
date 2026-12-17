@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кто родится? — опрос</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#5ec3ef;
+    --blue-deep:#3fa8d8;
+    --pink:#f78fb3;
+    --pink-deep:#f06a9b;
+    --ink:#3a3550;
+    --muted:#8a84a0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 16px;
+    font-family:'Montserrat',sans-serif;
+    color:var(--ink);
+    overflow-x:hidden;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(94,195,239,.35), transparent 55%),
+      radial-gradient(circle at 85% 90%, rgba(247,143,179,.4), transparent 55%),
+      linear-gradient(160deg,#eaf6ff 0%,#fdeef6 55%,#ffeaf2 100%);
+    position:relative;
+  }
+
+  /* Конфетти/серпантин фон */
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
+  .confetti span{
+    position:absolute;
+    display:block;
+    border-radius:2px;
+    opacity:.55;
+    animation:drift 7s ease-in-out infinite;
+  }
+  @keyframes drift{
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    50%{transform:translateY(-16px) rotate(25deg);}
+  }
+
+  .card{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:360px;
+    background:rgba(255,255,255,.55);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.6);
+    border-radius:28px;
+    padding:28px 22px 30px;
+    box-shadow:0 20px 50px rgba(100,80,140,.18);
+    text-align:center;
+  }
+
+  .balloons{
+    position:relative;
+    height:120px;
+    margin-bottom:6px;
+  }
+  .balloon{
+    position:absolute;
+    top:4px;
+    width:72px;
+    height:90px;
+    border-radius:50% 50% 50% 50% / 55% 55% 45% 45%;
+    animation:float 3.6s ease-in-out infinite;
+  }
+  .balloon::after{
+    content:'';
+    position:absolute;
+    left:50%;
+    bottom:-34px;
+    width:1px;
+    height:34px;
+    background:rgba(120,110,140,.45);
+    transform:translateX(-50%);
+  }
+  .balloon.b1{
+    left:calc(50% - 56px);
+    background:radial-gradient(circle at 32% 28%, #cdeeff, var(--blue) 60%, var(--blue-deep));
+    animation-delay:0s;
+  }
+  .balloon.b2{
+    left:calc(50% - 4px);
+    background:radial-gradient(circle at 32% 28%, #ffe0ec, var(--pink) 60%, var(--pink-deep));
+    animation-delay:.4s;
+    z-index:1;
+  }
+  @keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-9px);}
+  }
+
+  h1.title{
+    font-family:'Mrs Saint Delafield',cursive;
+    font-weight:400;
+    font-size:40px;
+    color:var(--ink);
+    margin:6px 0 20px;
+  }
+
+  /* Шаг с именем */
+  .name-step .hint{
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+  .name-step input{
+    width:100%;
+    border:1px solid rgba(138,132,160,.3);
+    background:rgba(255,255,255,.8);
+    border-radius:14px;
+    padding:13px 16px;
+    font-family:'Montserrat',sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    outline:none;
+    margin-bottom:14px;
+  }
+  .name-step input:focus{border-color:var(--pink-deep);}
+  .name-step button{
+    width:100%;
+    border:none;
+    border-radius:14px;
+    padding:14px;
+    background:linear-gradient(90deg,var(--blue-deep),var(--pink-deep));
+    color:#fff;
+    font-family:'Montserrat',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:.02em;
+    cursor:pointer;
+  }
+
+  /* Шкала */
+  .scale-wrap{display:none;}
+  .scale{
+    position:relative;
+    display:flex;
+    align-items:center;
+    height:52px;
+    border-radius:999px;
+    overflow:hidden;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.08);
+    margin-bottom:22px;
+  }
+  .scale .fill-boy,.scale .fill-girl{
+    height:100%;
+    display:flex;
+    align-items:center;
+    font-weight:700;
+    font-size:17px;
+    color:#fff;
+    transition:width .6s ease;
+  }
+  .scale .fill-boy{
+    background:linear-gradient(90deg,var(--blue-deep),var(--blue));
+    justify-content:flex-start;
+    padding-left:18px;
+  }
+  .scale .fill-girl{
+    background:linear-gradient(90deg,var(--pink),var(--pink-deep));
+    justify-content:flex-end;
+    padding-right:18px;
+  }
+  .scale .heart{
+    position:absolute;
+    left:50%;top:50%;
+    transform:translate(-50%,-50%);
+    width:34px;height:34px;
+    border-radius:50%;
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;
+    box-shadow:0 2px 8px rgba(0,0,0,.15);
+    z-index:2;
+  }
+
+  /* Кнопки выбора */
+  .choices{display:flex;gap:14px;}
+  .choice{
+    flex:1;
+    position:relative;
+    border:none;
+    border-radius:18px;
+    padding:18px 10px 14px;
+    font-family:'Montserrat',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    color:#fff;
+    cursor:pointer;
+    transition:transform .15s ease,opacity .2s ease;
+  }
+  .choice:active{transform:scale(.97);}
+  .choice.boy{background:linear-gradient(145deg,var(--blue),var(--blue-deep));}
+  .choice.girl{background:linear-gradient(145deg,var(--pink),var(--pink-deep));}
+  .choice .emoji{display:block;font-size:22px;margin-bottom:6px;}
+  .choice .check{
+    position:absolute;top:8px;right:10px;
+    width:20px;height:20px;border-radius:50%;
+    background:#fff;color:var(--blue-deep);
+    display:none;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;
+  }
+  .choice.selected .check{display:flex;}
+  .choice.boy.selected .check{color:var(--blue-deep);}
+  .choice.girl.selected .check{color:var(--pink-deep);}
+  .choice[disabled]{cursor:default;}
+  .choice.dimmed{opacity:.55;}
+
+  .your-vote{
+    margin-top:16px;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .your-vote b{color:var(--ink);}
+
+  .status-note{
+    margin-top:14px;
+    font-size:11px;
+    color:var(--muted);
+    min-height:14px;
+  }
+
+  /* Переключатель музыки, как на сайте-приглашении */
+  .music-toggle{
+    position:fixed;
+    bottom:20px;right:20px;
+    width:46px;height:46px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.7);
+    background:rgba(255,255,255,.75);
+    backdrop-filter:blur(6px);
+    color:var(--muted);
+    font-size:17px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    z-index:999;
+    box-shadow:0 2px 12px rgba(100,80,140,.18);
+    transition:color .3s ease, box-shadow .3s ease;
+  }
+  .music-toggle.playing{
+    color:var(--pink-deep);
+    animation:music-pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes music-pulse{
+    0%,100%{box-shadow:0 2px 12px rgba(240,106,155,.2);}
+    50%{box-shadow:0 2px 18px rgba(240,106,155,.45);}
+  }
+</style>
+</head>
+<body>
+
+<div class="confetti" id="confetti"></div>
+
+<audio id="bgMusic" loop preload="none">
+  <source src="audio/perfect.mp3" type="audio/mpeg">
+</audio>
+<button class="music-toggle" id="musicToggle" aria-label="Включить или выключить музыку" type="button">♪</button>
+
+<div class="card">
+  <div class="balloons">
+    <div class="balloon b1"></div>
+    <div class="balloon b2"></div>
+  </div>
+  <h1 class="title">Кто родится?</h1>
+
+  <div class="name-step" id="nameStep">
+    <div class="hint">Напишите имя и фамилию, чтобы проголосовать</div>
+    <input type="text" id="voterName" placeholder="Имя Фамилия" autocomplete="name">
+    <button type="button" id="nameContinue">Продолжить</button>
+  </div>
+
+  <div class="scale-wrap" id="scaleWrap">
+    <div class="scale">
+      <div class="fill-boy" id="fillBoy">0</div>
+      <div class="heart">❤</div>
+      <div class="fill-girl" id="fillGirl">0</div>
+    </div>
+    <div class="choices">
+      <button type="button" class="choice boy" id="btnBoy" data-choice="boy">
+        <span class="check">✓</span>
+        <span class="emoji">👦</span>
+        Мальчик
+      </button>
+      <button type="button" class="choice girl" id="btnGirl" data-choice="girl">
+        <span class="check">✓</span>
+        <span class="emoji">🎀</span>
+        Девочка
+      </button>
+    </div>
+    <div class="your-vote" id="yourVote" style="display:none;">Ваш голос: <b id="yourVoteText"></b></div>
+    <div class="status-note" id="statusNote"></div>
+  </div>
+</div>
+
+<script>
+  // ------- Адрес бэкенда с общим счётчиком. Поменять после деплоя на VDS. -------
+  const API_BASE = 'https://poll.твой-домен.ru/api';
+
+  // ------- Конфетти -------
+  const confettiHost = document.getElementById('confetti');
+  const confColors = ['#5ec3ef','#f78fb3','#ffd166','#9bd8c0','#c9a7ff'];
+  for (let i = 0; i < 24; i++) {
+    const s = document.createElement('span');
+    const size = 6 + Math.random() * 7;
+    s.style.width = size + 'px';
+    s.style.height = (size * 1.6) + 'px';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = Math.random() * 100 + 'vh';
+    s.style.background = confColors[i % confColors.length];
+    s.style.animationDuration = (5 + Math.random() * 4) + 's';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    confettiHost.appendChild(s);
+  }
+
+  // ------- Музыка (как на сайте-приглашении: старт по первому клику) -------
+  const bgMusic = document.getElementById('bgMusic');
+  const musicToggle = document.getElementById('musicToggle');
+  bgMusic.volume = 0.5;
+  document.addEventListener('click', function startMusicOnFirstClick(){
+    if (bgMusic.paused) {
+      bgMusic.play().then(() => musicToggle.classList.add('playing')).catch(() => {});
+    }
+  }, { once: true });
+  musicToggle.addEventListener('click', function(e){
+    e.stopPropagation();
+    if (bgMusic.paused) {
+      bgMusic.play().then(() => musicToggle.classList.add('playing')).catch(() => {});
+    } else {
+      bgMusic.pause();
+      musicToggle.classList.remove('playing');
+    }
+  });
+
+  // ------- Состояние опроса -------
+  const nameStep = document.getElementById('nameStep');
+  const scaleWrap = document.getElementById('scaleWrap');
+  const voterNameInput = document.getElementById('voterName');
+  const nameContinue = document.getElementById('nameContinue');
+  const fillBoy = document.getElementById('fillBoy');
+  const fillGirl = document.getElementById('fillGirl');
+  const btnBoy = document.getElementById('btnBoy');
+  const btnGirl = document.getElementById('btnGirl');
+  const yourVote = document.getElementById('yourVote');
+  const yourVoteText = document.getElementById('yourVoteText');
+  const statusNote = document.getElementById('statusNote');
+
+  const LS_VOTED = 'genderPollVoted';   // 'boy' | 'girl' | null
+  const LS_NAME = 'genderPollName';
+
+  let voting = false; // защита от повторного/двойного нажатия, пока идёт запрос
+
+  function renderTally(boy, girl){
+    const total = Math.max(boy + girl, 1);
+    const boyPct = Math.round((boy / total) * 100);
+    const girlPct = 100 - boyPct;
+    fillBoy.style.width = boyPct + '%';
+    fillGirl.style.width = girlPct + '%';
+    fillBoy.textContent = boy;
+    fillGirl.textContent = girl;
+  }
+
+  function markChosen(choice){
+    btnBoy.classList.toggle('selected', choice === 'boy');
+    btnGirl.classList.toggle('selected', choice === 'girl');
+    btnBoy.classList.toggle('dimmed', choice !== 'boy');
+    btnGirl.classList.toggle('dimmed', choice !== 'girl');
+    btnBoy.disabled = true;
+    btnGirl.disabled = true;
+    yourVote.style.display = 'block';
+    yourVoteText.textContent = choice === 'boy' ? 'Мальчик' : 'Девочка';
+  }
+
+  async function fetchTally(){
+    try {
+      const res = await fetch(API_BASE + '/tally', { cache: 'no-store' });
+      const data = await res.json();
+      renderTally(data.boy || 0, data.girl || 0);
+    } catch (e) {
+      statusNote.textContent = 'Не удалось получить общий счёт — показаны последние известные данные.';
+    }
+  }
+
+  async function sendVote(name, choice){
+    try {
+      const res = await fetch(API_BASE + '/vote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, choice })
+      });
+      const data = await res.json();
+      renderTally(data.boy, data.girl);
+      return data.choice || choice;
+    } catch (e) {
+      statusNote.textContent = 'Голос сохранён локально, но сервер недоступен — общий счётчик обновится позже.';
+      return choice;
+    }
+  }
+
+  function startScaleStep(){
+    nameStep.style.display = 'none';
+    scaleWrap.style.display = 'block';
+    fetchTally();
+    // лёгкий автообновляющийся опрос счёта, чтобы шкала двигалась и без перезагрузки
+    setInterval(fetchTally, 6000);
+  }
+
+  // Если уже голосовали на этом устройстве — сразу показываем результат.
+  const alreadyVoted = localStorage.getItem(LS_VOTED);
+  if (alreadyVoted === 'boy' || alreadyVoted === 'girl') {
+    startScaleStep();
+    markChosen(alreadyVoted);
+  }
+
+  nameContinue.addEventListener('click', function(){
+    const name = voterNameInput.value.trim();
+    if (!name) {
+      voterNameInput.focus();
+      voterNameInput.style.borderColor = '#f06a9b';
+      return;
+    }
+    localStorage.setItem(LS_NAME, name);
+    startScaleStep();
+  });
+  voterNameInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') nameContinue.click();
+  });
+
+  [btnBoy, btnGirl].forEach(btn => {
+    btn.addEventListener('click', async function(){
+      if (voting || alreadyVotedCheck()) return;
+      voting = true;
+      btnBoy.disabled = true;
+      btnGirl.disabled = true;
+
+      const choice = btn.dataset.choice;
+      const name = localStorage.getItem(LS_NAME) || voterNameInput.value.trim();
+
+      const finalChoice = await sendVote(name, choice);
+      localStorage.setItem(LS_VOTED, finalChoice);
+      markChosen(finalChoice);
+      voting = false;
+    });
+  });
+
+  function alreadyVotedCheck(){
+    const v = localStorage.getItem(LS_VOTED);
+    return v === 'boy' || v === 'girl';
+  }
+</script>
+
+</body>
+</html>
